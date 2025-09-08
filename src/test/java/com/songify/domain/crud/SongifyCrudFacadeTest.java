@@ -151,9 +151,12 @@ class SongifyCrudFacadeTest {
     }
 
     @Test
-    @DisplayName("todo")
+    @DisplayName("should add song")
     public void should_add_song() {
         // TODO homework
+
+        // My Tests start from here
+
         // given
         SongRequestDto song = SongRequestDto.builder()
                 .name("song1")
@@ -162,30 +165,81 @@ class SongifyCrudFacadeTest {
         // when
         SongDto songDto = songifyCrudFacade.addSong(song);
         // then
+        assertThat(songifyCrudFacade.findAllSongs(Pageable.unpaged())).isNotEmpty();
+
     }
 
     @Test
     @DisplayName("todo")
     public void should_add_artist_to_album() {
-        // TODO homework
+        //given
+        SongRequestDto song = SongRequestDto.builder()
+                .name("song1")
+                .language(SongLanguageDto.ENGLISH)
+                .build();
+        Long songR =  songifyCrudFacade.addSong(song).id();
+        ArtistRequestDto artist = ArtistRequestDto.builder()
+                .name("artist1")
+                .build();
+        ArtistDto artistR = songifyCrudFacade.addArtist(artist);
+
+        AlbumDto albumR = songifyCrudFacade.addAlbumWithSong(AlbumRequestDto.builder()
+                .songId(songR)
+                .title(song.name())
+                .build());
+        //when
+        songifyCrudFacade.addArtistToAlbum(songR, artistR.id());
+        //then
+        assertThat(songifyCrudFacade.findAllArtists(Pageable.unpaged())).isNotEmpty();
+
     }
 
     @Test
     @DisplayName("todo")
     public void should_return_album_by_id() {
-        // TODO homework
+        //given
+        SongRequestDto song = SongRequestDto.builder()
+                .name("song1")
+                .language(SongLanguageDto.ENGLISH)
+                .build();
+        Long songR =  songifyCrudFacade.addSong(song).id();
+        ArtistRequestDto artist = ArtistRequestDto.builder()
+                .name("artist1")
+                .build();
+        ArtistDto artistR = songifyCrudFacade.addArtist(artist);
+
+        AlbumDto albumR = songifyCrudFacade.addAlbumWithSong(AlbumRequestDto.builder()
+                .songId(songR)
+                .title(song.name())
+                .build());
+
+        //when
+        songifyCrudFacade.findAlbumById(0L);
+
+        //then
+        assertThat(songifyCrudFacade.findAlbumById(0L)).isEqualTo(albumR);
     }
 
     @Test
     @DisplayName("todo")
     public void should_throw_exception_when_album_not_found_by_id() {
-        // TODO homework
+        //given
+        assertThat(songifyCrudFacade.findAllAlbums()).isEmpty();
+        //when
+        Throwable throwable = catchThrowable(() -> songifyCrudFacade.findAlbumById(55L));
+        //then
+        assertThat(throwable).isInstanceOf(AlbumNotFoundException.class);
     }
 
     @Test
     @DisplayName("todo")
     public void should_throw_exception_when_song_not_found_by_id() {
-        // TODO homework
+        //given
+        assertThat(songifyCrudFacade.findAllSongs(Pageable.unpaged())).isEmpty();
+        //when
+        Throwable throwable = catchThrowable(() -> songifyCrudFacade.findSongDtoById(55L));
+        //then
+        assertThat(throwable).isInstanceOf(SongNotFoundException.class);
     }
 
     @Test

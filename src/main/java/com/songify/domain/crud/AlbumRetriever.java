@@ -14,6 +14,7 @@ class AlbumRetriever {
 
     private final AlbumRepository albumRepository;
 
+
     AlbumInfo findAlbumByIdWithArtistsAndSongs(final Long id) {
         return albumRepository.findAlbumByIdWithSongsAndArtists(id)
                 .orElseThrow(() -> new AlbumNotFoundException("Album with id: " + id + " not found"));
